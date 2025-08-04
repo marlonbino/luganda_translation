@@ -194,6 +194,65 @@ async def favicon():
     except:
         return {"message": "No favicon"}
 
+@app.get("/model-versions")
+async def get_model_versions():
+    """Get available model versions and metadata"""
+    try:
+        # Mock model versions data - you can replace this with actual model version info
+        model_versions = [
+            {
+                "id": "v1.0",
+                "name": "Helsinki-NLP/opus-mt-lg-en",
+                "description": "Luganda to English translation model",
+                "status": "active",
+                "accuracy": "85%",
+                "size": "303MB"
+            },
+            {
+                "id": "v2.0", 
+                "name": "marlonbino/luganda-translator-models",
+                "description": "Custom fine-tuned Luganda translator",
+                "status": "loading",
+                "accuracy": "92%",
+                "size": "450MB"
+            }
+        ]
+        return {"versions": model_versions}
+    except Exception as e:
+        logger.error(f"Error getting model versions: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to get model versions")
+
+@app.get("/expected-translation/{source_text:path}")
+async def get_expected_translation(source_text: str):
+    """Get expected/reference translation for evaluation purposes"""
+    try:
+        # Decode URL-encoded text
+        import urllib.parse
+        decoded_text = urllib.parse.unquote(source_text)
+        
+        # Mock expected translations - replace with actual reference data
+        expected_translations = {
+            "Webale nnyo": "Thank you very much",
+            "Oli otya": "How are you?",
+            "Ssebo buli kimu kiri bulungi": "Sir, everything is fine",
+            "Tugenda wa": "Let's go",
+            "Kino kibadde kirungi nnyo": "This has been very good",
+            "Osuubira otya": "How do you hope?",
+            "Nnyumirwa nnyo ennyimba ze kubanga zinzizaamu amaanyi okukolerera ebirooto byange": "I really enjoy his songs because they give me strength to work on my dreams"
+        }
+        
+        expected = expected_translations.get(decoded_text, "No reference translation available")
+        
+        return {
+            "source_text": decoded_text,
+            "expected_translation": expected,
+            "confidence": 0.95 if expected != "No reference translation available" else 0.0
+        }
+    except Exception as e:
+        logger.error(f"Error getting expected translation: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to get expected translation")
+
+
 if __name__ == "__main__":
     import uvicorn
     

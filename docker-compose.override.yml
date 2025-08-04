@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  luganda-translator:
+    build: .
+    ports:
+      - "${PORT:-8000}:${PORT:-8000}"
+    environment:
+      # Hugging Face Configuration
+      - HF_TOKEN=${HF_TOKEN}
+      - HUGGINGFACE_MODEL_ID=${HUGGINGFACE_MODEL_ID}
+      - DEFAULT_MODEL_ID=${DEFAULT_MODEL_ID}
+      
+      # Server Configuration
+      - PORT=${PORT}
+      - HOST=${HOST}
+      
+      # Logging Configuration
+      - LOG_LEVEL=${LOG_LEVEL}
+      
+      # MLflow Configuration
+      - MLFLOW_TRACKING_URI=${MLFLOW_TRACKING_URI}
+      
+      # Application Environment
+      - ENVIRONMENT=${ENVIRONMENT}
+      - DEBUG=${DEBUG}
+      - RELOAD=${RELOAD}
+      - WORKERS=${WORKERS}
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+      - /app/__pycache__
+    working_dir: /app
+    command: >
+      sh -c "python app_hf.py"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${PORT:-8000}/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
